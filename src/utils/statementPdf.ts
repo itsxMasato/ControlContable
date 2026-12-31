@@ -26,7 +26,13 @@ function clean(text: string): string {
 
 export async function createStatementPdf(
   statement: Statement,
-  options: { currency: Currency; titular: string; detalle: boolean }
+  options: {
+    currency: Currency;
+    titular: string;
+    detalle: boolean;
+    /** Reporte corto: solo cómo están las cuentas al cierre, sin período ni movimientos. */
+    soloHoy?: boolean;
+  }
 ): Promise<jsPDF> {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const { cuentas, posicion, cambio } = statement;
@@ -86,16 +92,18 @@ export async function createStatementPdf(
 
   // ---- Encabezado ----
   doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...INK);
-  doc.text('Estado de cuenta', MARGIN, y);
+  doc.text(options.soloHoy ? 'Cómo están mis cuentas' : 'Estado de cuenta', MARGIN, y);
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...SOFT);
   doc.text('Libro de Gastos', pageWidth - MARGIN, y, { align: 'right' });
   y += 7;
   doc.setFontSize(10);
   const encabezado = [
-    `Período: del ${formatDateShort(statement.desde)} al ${formatDateShort(statement.hasta)}`,
+    options.soloHoy
+      ? `Al ${formatDateShort(statement.hasta)}`
+      : `Período: del ${formatDateShort(statement.desde)} al ${formatDateShort(statement.hasta)}`,
     `Cuentas: ${unaCuenta ? `${cuentas[0].nombre} (${cuentas[0].tipo})` : `todas (${cuentas.length})`}`,
     ...(options.titular ? [`Titular: ${options.titular}`] : []),
-    `Moneda: ${options.currency} · Emitido el ${formatDateShort(todayISO())}`,
+    `Moneda: ${options.currency}${options.soloHoy ? '' : ` · Emitido el ${formatDateShort(todayISO())}`}`,
   ];
   for (const line of encabezado) {
     doc.text(clean(line), MARGIN, y);
@@ -104,7 +112,8 @@ export async function createStatementPdf(
   y += 5;
 
   // ---- 1. Situación al cierre ----
-  heading('1. Cómo estás', `Al ${formatDateShort(statement.hasta)}`);
+  if (options.soloHoy) heading('En resumen');
+  else heading('1. Cómo estás', `Al ${formatDateShort(statement.hasta)}`);
   table({
     body: [
       ['Lo que tenés (activos)', amount(posicion.activos)],
@@ -112,6 +121,42 @@ export async function createStatementPdf(
     ],
     foot: [['Lo que es realmente tuyo (patrimonio = activos - pasivos)', amount(posicion.neto, true)]],
   });
+
+  const notaProgramados = () => {
+    const n = statement.programados;
+    if (n === 0) return;
+    note(
+      `No se incluye${n === 1 ? '' : 'n'} ${n} movimiento${n === 1 ? '' : 's'} con fecha futura. El saldo que ves en la app sí los cuenta, por eso puede ser distinto.`
+    );
+  };
+  const numerarPaginas = () => {
+    const pages = doc.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+      doc.setPage(p);
+      doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...SOFT);
+      doc.text(`Página ${p} de ${pages}`, pageWidth - MARGIN, pageHeight - 9, { align: 'right' });
+    }
+  };
+
+  if (options.soloHoy) {
+    heading('Cuenta por cuenta');
+    table({
+      head: [['Cuenta', right('Saldo'), right('Apartado'), right('Podés usar')]],
+      body: cuentas.map((c) => [
+        `${clean(c.nombre)}\n${clean(c.tipo)}`,
+        amount(c.final),
+        c.hoy ? amount(c.hoy.apartado) : right('-'),
+        c.hoy ? amount(c.hoy.disponible, true) : right('-'),
+      ]),
+    });
+    if (cuentas.some((c) => c.final < 0)) note('Un saldo negativo (en rojo) es dinero que debés.');
+    if (cuentas.some((c) => c.hoy?.apartado)) note('Apartado es dinero que ya reservaste para algo; por eso no se cuenta en lo que podés usar.');
+    if (cuentas.some((c) => c.hoy && c.liability)) note('En tarjetas de crédito, lo que podés usar es crédito, no dinero tuyo.');
+    notaProgramados();
+    note('Documento informativo hecho con tus propios registros: no lo emitió un banco.');
+    numerarPaginas();
+    return doc;
+  }
 
   // ---- 2. Qué cambió ----
   const signed = (label: string, n: number): RowInput => [`${n < 0 ? '-' : '+'} ${label}`, amount(Math.abs(n))];
@@ -174,11 +219,7 @@ export async function createStatementPdf(
     });
     if (conDisponible.some((c) => c.liability)) note('En tarjetas de crédito, disponible = límite - deuda - apartado. Es crédito, no dinero tuyo.');
   }
-  if (statement.programados > 0) {
-    note(
-      `No se incluye${statement.programados === 1 ? '' : 'n'} ${statement.programados} movimiento${statement.programados === 1 ? '' : 's'} con fecha futura. El saldo que ves en la app sí los cuenta, por eso puede ser distinto.`
-    );
-  }
+  notaProgramados();
   y += 3;
 
   // ---- Movimientos ----
@@ -208,11 +249,6 @@ export async function createStatementPdf(
     'Cada movimiento aparece en la fecha que le pusiste en la app. Documento informativo hecho con tus propios registros: no es un estado de cuenta emitido por un banco.'
   );
 
-  const pages = doc.getNumberOfPages();
-  for (let p = 1; p <= pages; p++) {
-    doc.setPage(p);
-    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...SOFT);
-    doc.text(`Página ${p} de ${pages}`, pageWidth - MARGIN, pageHeight - 9, { align: 'right' });
-  }
+  numerarPaginas();
   return doc;
 }

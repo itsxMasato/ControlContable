@@ -57,7 +57,7 @@ export default function Banks() {
         </div>
         {banks.length > 0 && (
           <Button variant="secondary" icon={<FileText size={16} />} onClick={() => setShowStatement(true)}>
-            Estado de cuenta PDF
+            Reporte PDF
           </Button>
         )}
       </div>

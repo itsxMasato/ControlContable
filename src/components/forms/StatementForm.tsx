@@ -32,6 +32,7 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
   const corte = lastCut(data.cuts ?? []);
   const desdeCorte = corte ? nextDay(corte.fecha) : null;
 
+  const [soloHoy, setSoloHoy] = useState(true);
   const [bankId, setBankId] = useState('');
   const [period, setPeriod] = useState<Period>('mes');
   const [desde, setDesde] = useState(`${mes}-01`);
@@ -41,6 +42,7 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState('');
 
   const range = (): { desde: string; hasta: string } => {
+    if (soloHoy) return { desde: hoy, hasta: hoy };
     if (period === 'mesPasado') {
       const prev = addMonths(mes, -1);
       return { desde: `${prev}-01`, hasta: lastDayOfMonth(prev) };
@@ -69,9 +71,10 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
         currency: data.settings.moneda,
         titular: user?.displayName || user?.email || '',
         detalle,
+        soloHoy,
       });
-      doc.save(`estado-de-cuenta-${statement.desde}-a-${statement.hasta}.pdf`);
-      toast('Estado de cuenta generado', 'success');
+      doc.save(soloHoy ? `mis-cuentas-${hoy}.pdf` : `estado-de-cuenta-${statement.desde}-a-${statement.hasta}.pdf`);
+      toast('PDF generado', 'success');
       onClose();
     } catch (err) {
       console.error(err);
@@ -82,8 +85,21 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal title="Estado de cuenta en PDF" onClose={onClose}>
+    <Modal title="Reporte en PDF" onClose={onClose}>
       <form onSubmit={handleSubmit}>
+        <div className={formStyles.field}>
+          <label className={formStyles.label} htmlFor="statement-type">¿Qué querés ver?</label>
+          <select
+            id="statement-type"
+            className={formStyles.select}
+            value={soloHoy ? 'hoy' : 'completo'}
+            onChange={(e) => setSoloHoy(e.target.value === 'hoy')}
+          >
+            <option value="hoy">Cómo están mis cuentas ahorita</option>
+            <option value="completo">Estado de cuenta completo (por período)</option>
+          </select>
+        </div>
+
         <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="statement-bank">Cuentas</label>
           <select id="statement-bank" className={formStyles.select} value={bankId} onChange={(e) => setBankId(e.target.value)}>
@@ -96,47 +112,51 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
           </select>
         </div>
 
-        <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="statement-period">Período</label>
-          <select
-            id="statement-period"
-            className={formStyles.select}
-            value={period}
-            onChange={(e) => setPeriod(e.target.value as Period)}
-          >
-            <option value="mes">Este mes</option>
-            <option value="mesPasado">Mes pasado</option>
-            {corte && desdeCorte && desdeCorte <= hoy && (
-              <option value="corte">Desde el último corte ({formatDateShort(corte.fecha)})</option>
+        {!soloHoy && (
+          <>
+            <div className={formStyles.field}>
+              <label className={formStyles.label} htmlFor="statement-period">Período</label>
+              <select
+                id="statement-period"
+                className={formStyles.select}
+                value={period}
+                onChange={(e) => setPeriod(e.target.value as Period)}
+              >
+                <option value="mes">Este mes</option>
+                <option value="mesPasado">Mes pasado</option>
+                {corte && desdeCorte && desdeCorte <= hoy && (
+                  <option value="corte">Desde el último corte ({formatDateShort(corte.fecha)})</option>
+                )}
+                <option value="fechas">Elegir fechas</option>
+              </select>
+            </div>
+
+            {period === 'fechas' && (
+              <div className={formStyles.row}>
+                <div className={formStyles.field}>
+                  <label className={formStyles.label} htmlFor="statement-from">Desde</label>
+                  <input id="statement-from" className={formStyles.input} type="date" max={hoy} value={desde} onChange={(e) => setDesde(e.target.value)} />
+                </div>
+                <div className={formStyles.field}>
+                  <label className={formStyles.label} htmlFor="statement-to">Hasta</label>
+                  <input id="statement-to" className={formStyles.input} type="date" max={hoy} value={hasta} onChange={(e) => setHasta(e.target.value)} />
+                </div>
+              </div>
             )}
-            <option value="fechas">Elegir fechas</option>
-          </select>
-        </div>
 
-        {period === 'fechas' && (
-          <div className={formStyles.row}>
             <div className={formStyles.field}>
-              <label className={formStyles.label} htmlFor="statement-from">Desde</label>
-              <input id="statement-from" className={formStyles.input} type="date" max={hoy} value={desde} onChange={(e) => setDesde(e.target.value)} />
+              <label className={formStyles.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={detalle}
+                  onChange={(e) => setDetalle(e.target.checked)}
+                  style={{ width: 18, height: 18, accentColor: 'var(--gold)' }}
+                />
+                Incluir todos los movimientos
+              </label>
             </div>
-            <div className={formStyles.field}>
-              <label className={formStyles.label} htmlFor="statement-to">Hasta</label>
-              <input id="statement-to" className={formStyles.input} type="date" max={hoy} value={hasta} onChange={(e) => setHasta(e.target.value)} />
-            </div>
-          </div>
+          </>
         )}
-
-        <div className={formStyles.field}>
-          <label className={formStyles.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <input
-              type="checkbox"
-              checked={detalle}
-              onChange={(e) => setDetalle(e.target.checked)}
-              style={{ width: 18, height: 18, accentColor: 'var(--gold)' }}
-            />
-            Incluir todos los movimientos
-          </label>
-        </div>
 
         {error && <div className={formStyles.error}>{error}</div>}
 
