@@ -1,5 +1,5 @@
 import type { Allocation, Bank, Category, SavingsGoal, Transaction } from '../types';
-import { isoWeekKey, lastNMonthKeys, monthKey, startOfWeek, todayISO } from './dates';
+import { isoWeekKey, lastNMonthKeys, monthKey, startOfWeek, todayISO, toLocalISO } from './dates';
 import { isLiability, roundMoney } from './accounts';
 
 export function signedAmount(t: Transaction): number {
@@ -171,7 +171,7 @@ export function weeklySpendTotals(transactions: Transaction[], weeksBack: number
     out.unshift({ week: wk, total: map.get(wk) ?? 0 });
     const d = new Date(cursor + 'T00:00:00');
     d.setDate(d.getDate() - 7);
-    cursor = d.toISOString().slice(0, 10);
+    cursor = toLocalISO(d);
   }
   return out;
 }
@@ -197,5 +197,5 @@ export function projectedGoalDate(goal: SavingsGoal): string | null {
   const daysNeeded = remaining / ratePerDay;
   const target = new Date();
   target.setDate(target.getDate() + Math.ceil(daysNeeded));
-  return target.toISOString().slice(0, 10);
+  return toLocalISO(target);
 }

@@ -10,6 +10,7 @@ import Badge from '../../components/ui/Badge';
 import RecurringPaymentForm from '../../components/forms/RecurringPaymentForm';
 import { CURRENCY_OPTIONS, formatMoney } from '../../utils/currency';
 import { ACCENT_OPTIONS } from '../../utils/themePresets';
+import { todayISO } from '../../utils/dates';
 import { exportToExcel } from '../../utils/excelExport';
 import { AI_MODELS } from '../../utils/aiProviders';
 import type { AIProvider, AppData, Currency, RecurringPayment } from '../../types';
@@ -32,7 +33,7 @@ export default function Settings() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `libro-de-gastos-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `libro-de-gastos-respaldo-${todayISO()}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };

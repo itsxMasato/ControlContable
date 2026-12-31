@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Link2, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, FileText, Link2, Plus } from 'lucide-react';
 import styles from './Banks.module.css';
 import { useAppData } from '../../context/AppDataContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -7,11 +7,13 @@ import { getIcon } from '../../components/ui/iconMap';
 import Sparkline from '../../components/charts/Sparkline';
 import Badge from '../../components/ui/Badge';
 import BankForm from '../../components/forms/BankForm';
+import StatementForm from '../../components/forms/StatementForm';
+import Button from '../../components/ui/Button';
 import AllocationForm from '../../components/forms/AllocationForm';
 import { bankAllocatedTotal, bankAvailable, bankBalance, monthExpenseTotal } from '../../utils/calculations';
 import { formatMoney } from '../../utils/currency';
 import { resolveThemeColor } from '../../utils/chartPalette';
-import { lastNMonthKeys, monthKey } from '../../utils/dates';
+import { lastNMonthKeys, monthKey, todayISO } from '../../utils/dates';
 import type { Allocation, Bank } from '../../types';
 import { accountTypeInfo } from '../../utils/accounts';
 import ProgressBar from '../../components/ui/ProgressBar';
@@ -21,10 +23,11 @@ export default function Banks() {
   const { banks, transactions, allocations, settings, categories } = data;
   const { accent, dark } = useTheme();
   const [editing, setEditing] = useState<Bank | 'new' | null>(null);
+  const [showStatement, setShowStatement] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [allocationTarget, setAllocationTarget] = useState<{ bank: Bank; existing?: Allocation } | null>(null);
 
-  const currentMonth = monthKey(new Date().toISOString().slice(0, 10));
+  const currentMonth = monthKey(todayISO());
 
   const sparklineFor = (bank: Bank) => {
     const months = lastNMonthKeys(6);
@@ -52,6 +55,11 @@ export default function Banks() {
           <h1 className="page-title">Bancos / Cuentas</h1>
           <p className="page-subtitle">{banks.length} cuenta{banks.length === 1 ? '' : 's'} registrada{banks.length === 1 ? '' : 's'}</p>
         </div>
+        {banks.length > 0 && (
+          <Button variant="secondary" icon={<FileText size={16} />} onClick={() => setShowStatement(true)}>
+            Estado de cuenta PDF
+          </Button>
+        )}
       </div>
 
       <div className={`grid stagger ${styles.grid}`}>
@@ -201,6 +209,7 @@ export default function Banks() {
       </div>
 
       {editing && <BankForm onClose={() => setEditing(null)} existing={editing === 'new' ? undefined : editing} />}
+      {showStatement && <StatementForm onClose={() => setShowStatement(false)} />}
       {allocationTarget && (
         <AllocationForm
           onClose={() => setAllocationTarget(null)}

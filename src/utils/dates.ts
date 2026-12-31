@@ -1,5 +1,10 @@
+/** Fecha YYYY-MM-DD en la zona horaria del usuario (`toISOString` usa UTC y puede dar el día anterior o el siguiente). */
+export function toLocalISO(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
+  return toLocalISO(new Date());
 }
 
 export function monthKey(dateISO: string): string {
@@ -17,7 +22,7 @@ export function addMonthsToDate(dateISO: string, delta: number): string {
   const [y, m, d] = dateISO.split('-').map(Number);
   const target = new Date(y, m - 1 + delta, d);
   if (target.getDate() !== d) target.setDate(0); // el mes destino no tiene ese día: usar el último día
-  return target.toISOString().slice(0, 10);
+  return toLocalISO(target);
 }
 
 export function monthLabel(monthKeyStr: string): string {
@@ -60,7 +65,7 @@ export function startOfWeek(dateISO: string): string {
   const d = new Date(dateISO + 'T00:00:00');
   const dayNr = (d.getDay() + 6) % 7;
   d.setDate(d.getDate() - dayNr);
-  return d.toISOString().slice(0, 10);
+  return toLocalISO(d);
 }
 
 export function daysUntil(dateISO: string): number {
@@ -75,5 +80,5 @@ export function nextOccurrenceOfDay(day: number): string {
   if (candidate < new Date(now.toDateString())) {
     candidate.setMonth(candidate.getMonth() + 1);
   }
-  return candidate.toISOString().slice(0, 10);
+  return toLocalISO(candidate);
 }
