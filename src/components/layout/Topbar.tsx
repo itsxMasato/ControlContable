@@ -66,7 +66,7 @@ export default function Topbar() {
         <input
           className={styles.searchInput}
           type="text"
-          placeholder="Buscar transacciones..."
+          placeholder="Buscar movimientos..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setSearchFocused(true)}
@@ -115,7 +115,7 @@ export default function Topbar() {
         icon={<Plus size={16} />}
         onClick={() => setShowForm(true)}
       >
-        Nueva transacción
+        Nuevo movimiento
       </Button>
 
       {showForm && <TransactionForm onClose={() => setShowForm(false)} defaultBankId={activeBankId} />}

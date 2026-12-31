@@ -62,7 +62,7 @@ export default function CategoryForm({
         </div>
 
         <div className={formStyles.field}>
-          <label className={formStyles.label}>Categoría padre (opcional)</label>
+          <label className={formStyles.label}>Categoría principal (opcional)</label>
           <select className={formStyles.select} value={parentId} onChange={(e) => setParentId(e.target.value)}>
             <option value="">Ninguna — es categoría principal</option>
             {topCategories.map((c) => (

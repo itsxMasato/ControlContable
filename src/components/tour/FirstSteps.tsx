@@ -15,9 +15,9 @@ export default function FirstSteps() {
 
   const steps = [
     { done: banks.length > 0, icon: Landmark, label: 'Agregá tu primera cuenta', hint: 'Banco, efectivo o tarjeta con su saldo real', to: '/bancos' },
-    { done: categories.some((c) => c.presupuestoMensual), icon: Tags, label: 'Poné un presupuesto a una categoría', hint: 'Así sabés cuándo te pasás', to: '/categorias' },
+    { done: categories.some((c) => c.presupuestoMensual), icon: Tags, label: 'Definí un presupuesto por categoría', hint: 'Para controlar tus límites de gasto', to: '/categorias' },
     { done: transactions.some((t) => !t.transferId), icon: ArrowLeftRight, label: 'Registrá un movimiento', hint: 'Un gasto o ingreso de hoy', to: '/transacciones' },
-    { done: allocations.length > 0 || transactions.some((t) => t.apartado), icon: PiggyBank, label: 'Apartá dinero para un pago', hint: 'Vinculalo a una categoría', to: '/bancos' },
+    { done: allocations.length > 0 || transactions.some((t) => t.apartado), icon: PiggyBank, label: 'Creá una reserva para un pago', hint: 'Asociala a una categoría', to: '/bancos' },
     { done: savingsGoals.length > 0, icon: Target, label: 'Creá una meta de ahorro', hint: 'Con monto y fecha objetivo', to: '/ahorros' },
   ];
 
@@ -35,7 +35,7 @@ export default function FirstSteps() {
         </div>
         <div className={styles.headText}>
           <div className={styles.title}>Primeros pasos</div>
-          <div className={styles.sub}>Completalos para sacarle todo el provecho a la app.</div>
+          <div className={styles.sub}>Completalos para configurar tu control financiero.</div>
         </div>
         <button
           className={styles.hide}

@@ -24,7 +24,7 @@ export function buildFinancialSummary(data: AppData): string {
 
   const lines: string[] = [];
 
-  lines.push(`Saldo consolidado en todos los bancos: ${money(totalConsolidatedBalance(banks, transactions))}.`);
+  lines.push(`Saldo consolidado en todas las cuentas: ${money(totalConsolidatedBalance(banks, transactions))}.`);
   lines.push(
     `Gasto de este mes: ${money(monthExpenseTotal(transactions, currentMonth))} (mes anterior: ${money(
       monthExpenseTotal(transactions, prevMonth)
@@ -36,7 +36,7 @@ export function buildFinancialSummary(data: AppData): string {
     for (const b of banks) {
       const saldo = bankBalance(b, transactions);
       const disponible = bankAvailable(b, transactions, allocations);
-      lines.push(`- ${b.nombre} (${b.tipo}): saldo ${money(saldo)}, disponible tras apartados ${money(disponible)}.`);
+      lines.push(`- ${b.nombre} (${b.tipo}): saldo ${money(saldo)}, disponible tras reservas ${money(disponible)}.`);
     }
   }
 

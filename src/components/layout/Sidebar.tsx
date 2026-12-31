@@ -21,23 +21,23 @@ const NAV_GROUPS = [
     label: 'General',
     items: [
       { to: '/', label: 'Resumen', icon: LayoutDashboard, end: true },
-      { to: '/transacciones', label: 'Transacciones', icon: ArrowLeftRight, end: false },
-      { to: '/bancos', label: 'Bancos y cuentas', icon: Landmark, end: false },
+      { to: '/transacciones', label: 'Movimientos', icon: ArrowLeftRight, end: false },
+      { to: '/bancos', label: 'Cuentas', icon: Landmark, end: false },
       { to: '/categorias', label: 'Categorías', icon: Tags, end: false },
-      { to: '/ahorros', label: 'Ahorros y metas', icon: PiggyBank, end: false },
+      { to: '/ahorros', label: 'Metas de ahorro', icon: PiggyBank, end: false },
     ],
   },
   {
     label: 'Análisis',
     items: [
       { to: '/reportes', label: 'Reportes', icon: BarChart3, end: false },
-      { to: '/cortes', label: 'Cortes', icon: Scissors, end: false },
+      { to: '/cortes', label: 'Cierres', icon: Scissors, end: false },
       { to: '/alertas', label: 'Alertas', icon: Bell, end: false },
       { to: '/asistente', label: 'Asistente IA', icon: Sparkles, end: false },
     ],
   },
   {
-    label: 'Cuenta',
+    label: 'Administración',
     items: [{ to: '/configuracion', label: 'Configuración', icon: Settings, end: false }],
   },
 ];

@@ -62,7 +62,7 @@ export function computeAlerts(data: ReturnType<typeof useAppData>['data']): AppA
         id: `meta:${goal.id}`,
         tipo: 'meta_alcanzada',
         severidad: 'logro',
-        titulo: `¡Meta alcanzada: ${goal.nombre}!`,
+        titulo: `Meta cumplida: ${goal.nombre}`,
         descripcion: `Llegaste a tu objetivo de ${goal.montoObjetivo.toLocaleString()}.`,
         fecha: todayISO(),
         entidadId: goal.id,
@@ -89,7 +89,7 @@ export function computeAlerts(data: ReturnType<typeof useAppData>['data']): AppA
         descripcion: `Es ${pct}% más alto que tu promedio de los últimos 3 meses.`,
         fecha: todayISO(),
         entidadId: cat.id,
-        accionLabel: 'Ver transacciones',
+        accionLabel: 'Ver movimientos',
         accionRuta: '/transacciones',
       });
     }

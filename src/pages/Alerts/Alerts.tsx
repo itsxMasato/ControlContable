@@ -9,10 +9,10 @@ import EmptyState from '../../components/ui/EmptyState';
 import type { AlertType } from '../../types';
 
 const SECTIONS: { tipo: AlertType; title: string }[] = [
-  { tipo: 'presupuesto_excedido', title: 'Presupuesto excedido' },
-  { tipo: 'gasto_inusual', title: 'Gasto inusual detectado' },
+  { tipo: 'presupuesto_excedido', title: 'Presupuestos excedidos' },
+  { tipo: 'gasto_inusual', title: 'Gastos inusuales' },
   { tipo: 'pago_proximo', title: 'Pagos recurrentes próximos' },
-  { tipo: 'meta_alcanzada', title: 'Metas de ahorro alcanzadas' },
+  { tipo: 'meta_alcanzada', title: 'Metas de ahorro cumplidas' },
 ];
 
 export default function Alerts() {
@@ -36,7 +36,7 @@ export default function Alerts() {
 
       {alerts.length === 0 ? (
         <div className="card">
-          <EmptyState title="Todo en orden" subtitle="No tenés alertas activas. Te avisaremos cuando algo necesite tu atención." />
+          <EmptyState title="Sin alertas activas" subtitle="Te avisaremos cuando algo necesite tu atención." />
         </div>
       ) : (
         SECTIONS.map((section) => {

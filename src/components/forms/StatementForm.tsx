@@ -73,7 +73,7 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
         detalle,
         soloHoy,
       });
-      doc.save(soloHoy ? `mis-cuentas-${hoy}.pdf` : `estado-de-cuenta-${statement.desde}-a-${statement.hasta}.pdf`);
+      doc.save(soloHoy ? `situacion-de-cuentas-${hoy}.pdf` : `estado-de-cuenta-${statement.desde}-a-${statement.hasta}.pdf`);
       toast('PDF generado', 'success');
       onClose();
     } catch (err) {
@@ -85,25 +85,25 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal title="Reporte en PDF" onClose={onClose}>
+    <Modal title="Generar reporte PDF" onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="statement-type">¿Qué querés ver?</label>
+          <label className={formStyles.label} htmlFor="statement-type">Tipo de reporte</label>
           <select
             id="statement-type"
             className={formStyles.select}
             value={soloHoy ? 'hoy' : 'completo'}
             onChange={(e) => setSoloHoy(e.target.value === 'hoy')}
           >
-            <option value="hoy">Cómo están mis cuentas ahorita</option>
-            <option value="completo">Estado de cuenta completo (por período)</option>
+            <option value="hoy">Situación actual de cuentas</option>
+            <option value="completo">Estado de cuenta por período</option>
           </select>
         </div>
 
         <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="statement-bank">Cuentas</label>
           <select id="statement-bank" className={formStyles.select} value={bankId} onChange={(e) => setBankId(e.target.value)}>
-            <option value="">Todas mis cuentas</option>
+            <option value="">Todas las cuentas</option>
             {data.banks.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.nombre}
@@ -122,12 +122,12 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
                 value={period}
                 onChange={(e) => setPeriod(e.target.value as Period)}
               >
-                <option value="mes">Este mes</option>
-                <option value="mesPasado">Mes pasado</option>
+                <option value="mes">Mes actual</option>
+                <option value="mesPasado">Mes anterior</option>
                 {corte && desdeCorte && desdeCorte <= hoy && (
-                  <option value="corte">Desde el último corte ({formatDateShort(corte.fecha)})</option>
+                  <option value="corte">Desde el último cierre ({formatDateShort(corte.fecha)})</option>
                 )}
-                <option value="fechas">Elegir fechas</option>
+                <option value="fechas">Período personalizado</option>
               </select>
             </div>
 
@@ -152,7 +152,7 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
                   onChange={(e) => setDetalle(e.target.checked)}
                   style={{ width: 18, height: 18, accentColor: 'var(--gold)' }}
                 />
-                Incluir todos los movimientos
+                Incluir detalle de movimientos
               </label>
             </div>
           </>

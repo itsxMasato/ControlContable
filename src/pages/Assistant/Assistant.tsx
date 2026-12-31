@@ -55,7 +55,7 @@ export default function Assistant() {
         </div>
         <div className="card">
           <EmptyState
-            title="Conectá una IA primero"
+            title="Asistente sin configurar"
             subtitle="Configurá tu clave de OpenAI, Claude o Gemini en Configuración para empezar a pedir recomendaciones."
             action={
               <Link to="/configuracion">
@@ -82,7 +82,7 @@ export default function Assistant() {
           <div className={styles.messages}>
             {messages.length === 0 ? (
               <EmptyState
-                title="Preguntale a tu asistente"
+                title="Consultá a tu asistente"
                 subtitle="Elegí una sugerencia o escribí tu propia pregunta sobre tus finanzas."
               />
             ) : (

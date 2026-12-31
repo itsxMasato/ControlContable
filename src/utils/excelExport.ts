@@ -26,7 +26,7 @@ export async function exportToExcel(data: AppData): Promise<void> {
     .map((t) => ({
       Fecha: t.fecha,
       Tipo: t.tipo === 'gasto' ? 'Gasto' : 'Ingreso',
-      Banco: bankLabel(t.bankId),
+      Cuenta: bankLabel(t.bankId),
       Categoría: categoryLabel(t.categoryId),
       Nota: t.nota,
       Monto: t.monto,
@@ -37,7 +37,7 @@ export async function exportToExcel(data: AppData): Promise<void> {
     Tipo: b.tipo,
     'Saldo inicial': b.saldoInicial,
     'Saldo actual': bankBalance(b, transactions),
-    Apartado: bankAllocatedTotal(b.id, allocations),
+    Reservado: bankAllocatedTotal(b.id, allocations),
     Disponible: bankAvailable(b, transactions, allocations),
   }));
 
@@ -46,7 +46,7 @@ export async function exportToExcel(data: AppData): Promise<void> {
     const subIds = c.parentId ? [] : subcategoryIds(categories, c.id);
     return {
       Nombre: c.nombre,
-      'Categoría padre': parent?.nombre ?? '',
+      'Categoría principal': parent?.nombre ?? '',
       'Presupuesto mensual': c.presupuestoMensual ?? '',
       'Gasto del mes actual': categorySpendByMonth(transactions, c.id, currentMonth, subIds),
     };
@@ -74,7 +74,7 @@ export async function exportToExcel(data: AppData): Promise<void> {
     }));
 
   const apartadosSheet = allocations.map((a) => ({
-    Banco: bankLabel(a.bankId),
+    Cuenta: bankLabel(a.bankId),
     Nombre: a.nombre,
     Monto: a.monto,
     Nota: a.nota,
@@ -83,7 +83,7 @@ export async function exportToExcel(data: AppData): Promise<void> {
   const recurrentesSheet = recurringPayments.map((r) => ({
     Nombre: r.nombre,
     Monto: r.monto,
-    Banco: bankLabel(r.bankId),
+    Cuenta: bankLabel(r.bankId),
     Categoría: categoryLabel(r.categoryId),
     'Día de vencimiento': r.diaDeVencimiento,
   }));
@@ -94,12 +94,12 @@ export async function exportToExcel(data: AppData): Promise<void> {
     XLSX.utils.book_append_sheet(wb, ws, name);
   };
 
-  addSheet('Transacciones', transaccionesSheet);
-  addSheet('Bancos', bancosSheet);
+  addSheet('Movimientos', transaccionesSheet);
+  addSheet('Cuentas', bancosSheet);
   addSheet('Categorías', categoriasSheet);
   addSheet('Metas de ahorro', metasSheet);
   addSheet('Aportes', aportesSheet);
-  addSheet('Apartados', apartadosSheet);
+  addSheet('Reservas', apartadosSheet);
   addSheet('Pagos recurrentes', recurrentesSheet);
 
   XLSX.writeFile(wb, `libro-de-gastos-${todayISO()}.xlsx`);

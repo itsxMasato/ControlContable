@@ -83,7 +83,7 @@ export default function RecurringPaymentForm({
         </div>
         <div className={formStyles.row}>
           <div className={formStyles.field}>
-            <label className={formStyles.label}>Banco</label>
+            <label className={formStyles.label}>Cuenta</label>
             <select className={formStyles.select} value={bankId} onChange={(e) => setBankId(e.target.value)}>
               {data.banks.map((b) => (
                 <option key={b.id} value={b.id}>

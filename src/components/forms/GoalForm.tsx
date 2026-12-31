@@ -45,7 +45,7 @@ export default function GoalForm({ onClose, existing }: { onClose: () => void; e
   };
 
   return (
-    <Modal title={existing ? 'Editar meta' : 'Nueva meta de ahorro'} onClose={onClose}>
+    <Modal title={existing ? 'Editar meta de ahorro' : 'Nueva meta de ahorro'} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className={formStyles.field}>
           <label className={formStyles.label}>Nombre</label>
@@ -60,10 +60,10 @@ export default function GoalForm({ onClose, existing }: { onClose: () => void; e
         </div>
 
         {data.banks.length === 0 ? (
-          <p className={formStyles.error}>Primero creá un banco o cuenta para poder asociarlo a esta meta.</p>
+          <p className={formStyles.error}>Primero creá una cuenta para asociarla a esta meta.</p>
         ) : (
           <div className={formStyles.field}>
-            <label className={formStyles.label}>Cuenta de la que se descuentan los aportes</label>
+            <label className={formStyles.label}>Cuenta de origen de los aportes</label>
             <select className={formStyles.select} value={bankId} onChange={(e) => setBankId(e.target.value)}>
               {data.banks.map((b) => (
                 <option key={b.id} value={b.id}>

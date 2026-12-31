@@ -185,7 +185,6 @@ textarea {
   color: var(--ink-soft);
   font-size: 14px;
   margin-top: 6px;
-  text-transform: capitalize;
 }
 
 .grid {

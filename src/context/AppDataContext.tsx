@@ -46,16 +46,16 @@ const ACTION_MESSAGES: Partial<Record<keyof AppDataContextValue, string>> = {
   addRecurring: 'Pago recurrente creado',
   updateRecurring: 'Pago recurrente actualizado',
   deleteRecurring: 'Pago recurrente eliminado',
-  addAllocation: 'Apartado creado',
-  updateAllocation: 'Apartado actualizado',
-  deleteAllocation: 'Apartado eliminado',
-  payAllocation: 'Apartado pagado',
-  releaseAutoAllocations: 'Apartados automáticos liberados',
+  addAllocation: 'Reserva creada',
+  updateAllocation: 'Reserva actualizada',
+  deleteAllocation: 'Reserva eliminada',
+  payAllocation: 'Reserva pagada',
+  releaseAutoAllocations: 'Reservas automáticas liberadas',
   addTransfer: 'Transferencia registrada',
   updateTransfer: 'Transferencia actualizada',
   importData: 'Datos importados',
-  addCut: 'Corte realizado',
-  deleteCut: 'Corte eliminado',
+  addCut: 'Cierre realizado',
+  deleteCut: 'Cierre eliminado',
   clearAll: 'Datos borrados',
 };
 
@@ -120,7 +120,7 @@ interface AppDataContextValue {
 const AppDataContext = createContext<AppDataContextValue | null>(null);
 
 function LoadingScreen() {
-  return <Splash message="Cargando tu libro de gastos…" />;
+  return <Splash message="Cargando tu información…" />;
 }
 
 interface MetaDoc {
@@ -281,9 +281,9 @@ function AppDataProviderInner({ uid, children }: { uid: string; children: ReactN
       }
       const excedente = roundMoney(t.monto - usado);
       if (excedente > 0) {
-        toast(`El gasto superó el apartado "${match.nombre}"`, 'info', `${usado.toFixed(2)} salió del apartado y ${excedente.toFixed(2)} del disponible.`);
+        toast(`El gasto superó la reserva "${match.nombre}"`, 'info', `${usado.toFixed(2)} salió de la reserva y ${excedente.toFixed(2)} del disponible.`);
       } else {
-        toast(`Descontado del apartado "${match.nombre}"`, 'info', `Quedan ${restante.toFixed(2)} apartados.`);
+        toast(`Descontado de la reserva "${match.nombre}"`, 'info', `Quedan ${restante.toFixed(2)} reservados.`);
       }
       return {
         ...t,
@@ -314,7 +314,7 @@ function AppDataProviderInner({ uid, children }: { uid: string; children: ReactN
         bankId: t.bankId,
         nombre: c.nombre,
         monto: c.monto,
-        nota: 'Restaurado al editar o eliminar un gasto',
+        nota: 'Restaurada al editar o eliminar un gasto',
         recurringPaymentId: null,
         cicloClave: monthKey(todayISO()),
         recurrente: c.recurrente ?? false,
@@ -343,7 +343,7 @@ function AppDataProviderInner({ uid, children }: { uid: string; children: ReactN
               bankId: t.bankId,
               nombre: rp.nombre,
               monto: s.monto,
-              nota: 'Apartado automático',
+              nota: 'Reserva automática',
               recurringPaymentId: rp.id,
               cicloClave,
               categoryId: rp.categoryId ?? null,
@@ -480,7 +480,7 @@ function AppDataProviderInner({ uid, children }: { uid: string; children: ReactN
           categoryId: category.id,
           monto: a.monto,
           tipo: 'gasto',
-          nota: `Pago de apartado: ${a.nombre}`,
+          nota: `Pago de reserva: ${a.nombre}`,
         };
         void setDoc(userDoc(uid, 'transactions', transaction.id), transaction);
         if (a.recurrente) {

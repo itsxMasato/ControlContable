@@ -67,7 +67,7 @@ export default function AllocationForm({
     }
     if (excede) {
       setError(
-        `No podés apartar más de lo disponible en ${bank.nombre} (${formatMoney(Math.max(disponible, 0), currency)}).`
+        `No podés reservar más de lo disponible en ${bank.nombre} (${formatMoney(Math.max(disponible, 0), currency)}).`
       );
       return;
     }
@@ -89,18 +89,18 @@ export default function AllocationForm({
   };
 
   return (
-    <Modal title={existing ? 'Editar apartado' : `Nuevo apartado en ${bank.nombre}`} onClose={onClose}>
+    <Modal title={existing ? 'Editar reserva' : `Nueva reserva en ${bank.nombre}`} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         {existing?.recurringPaymentId && (
           <p style={{ fontSize: 12.5, marginBottom: 12, color: 'var(--ink-soft)' }}>
-            Este apartado lo generó el sistema automáticamente para un pago recurrente. Si lo editás, pasa a ser manual.
+            Esta reserva la generó el sistema automáticamente para un pago recurrente.
           </p>
         )}
 
         <div className={formStyles.field}>
-          <label className={formStyles.label}>¿Para qué categoría es este dinero?</label>
+          <label className={formStyles.label}>Categoría asociada</label>
           <select className={formStyles.select} value={categoryId} onChange={(e) => onCategoryChange(e.target.value)}>
-            <option value="">Sin categoría (apartado libre)</option>
+            <option value="">Sin categoría (reserva general)</option>
             {categoryOptions.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
@@ -112,12 +112,12 @@ export default function AllocationForm({
               <Link2 size={14} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>
                 Los gastos en <strong>{selectedCategory.nombre}</strong> (y sus subcategorías) pagados desde {bank.nombre}{' '}
-                se descuentan solos de este apartado. Al pagarlo, el gasto queda registrado en esa categoría.
+                se descuentan automáticamente de esta reserva. Al pagarla, el gasto queda registrado en esa categoría.
               </span>
             </p>
           ) : (
             <p className="text-faint" style={{ fontSize: 12.5 }}>
-              Vincularlo a una categoría hace que tus gastos lo vayan consumiendo automáticamente.
+              Al asociarla a una categoría, tus gastos se descuentan de la reserva automáticamente.
             </p>
           )}
         </div>
@@ -138,7 +138,7 @@ export default function AllocationForm({
 
         <div className={formStyles.field}>
           <label className={formStyles.label} style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>Monto a apartar</span>
+            <span>Monto a reservar</span>
             <span className="mono" style={{ color: disponible > 0 ? 'var(--forest)' : 'var(--brick)' }}>
               Disponible: {formatMoney(Math.max(disponible, 0), currency)}
             </span>
@@ -171,7 +171,7 @@ export default function AllocationForm({
           )}
           {excede && (
             <p style={{ fontSize: 12.5, color: 'var(--brick)' }}>
-              Supera lo disponible en esta cuenta. Apartar dinero que no tenés descuadra tu saldo.
+              Supera lo disponible en esta cuenta. Reservar dinero que no tenés altera tu saldo disponible.
             </p>
           )}
         </div>
@@ -198,7 +198,7 @@ export default function AllocationForm({
           </label>
           {recurrente && (
             <p className="text-faint" style={{ fontSize: 12.5, marginTop: 6 }}>
-              Al pagarlo, este apartado se vuelve a apartar solo al llegar el mes siguiente.
+              Después de pagarla, la reserva se renueva automáticamente el mes siguiente.
             </p>
           )}
         </div>
@@ -208,7 +208,7 @@ export default function AllocationForm({
             <Button
               type="button"
               variant="danger"
-              confirmText="Liberar el dinero apartado"
+              confirmText="Liberar el dinero reservado"
               onClick={() => {
                 deleteAllocation(existing.id);
                 onClose();
@@ -234,7 +234,7 @@ export default function AllocationForm({
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={excede}>
-            {existing ? 'Guardar cambios' : 'Apartar monto'}
+            {existing ? 'Guardar cambios' : 'Crear reserva'}
           </Button>
         </div>
       </form>

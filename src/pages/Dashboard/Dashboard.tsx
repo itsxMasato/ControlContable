@@ -126,7 +126,7 @@ export default function Dashboard() {
               <TrendingDown size={16} />
             </span>
             <div>
-              <div className={styles.heroStatLabel}>Gasto del mes</div>
+              <div className={styles.heroStatLabel}>Gastos del mes</div>
               <AnimatedNumber
                 className={styles.heroStatValue}
                 value={gastoMes}
@@ -145,7 +145,7 @@ export default function Dashboard() {
               <PiggyBank size={16} />
             </span>
             <div>
-              <div className={styles.heroStatLabel}>Total ahorrado</div>
+              <div className={styles.heroStatLabel}>Ahorro acumulado</div>
               <AnimatedNumber
                 className={styles.heroStatValue}
                 value={totalAhorrado}
@@ -158,7 +158,7 @@ export default function Dashboard() {
               <Landmark size={16} />
             </span>
             <div>
-              <div className={styles.heroStatLabel}>Bancos activos</div>
+              <div className={styles.heroStatLabel}>Cuentas activas</div>
               <span className={styles.heroStatValue}>{banks.length}</span>
             </div>
           </div>
@@ -167,13 +167,13 @@ export default function Dashboard() {
 
       <div className={`grid ${styles.contentGrid}`}>
         <div className={`card ${styles.chartCard}`}>
-          <div className="section-title">Tendencia de gasto (6 meses)</div>
+          <div className="section-title">Evolución de gastos (6 meses)</div>
           <div className={styles.chartBody}>
             <MonthlyTrendLineChart data={trendData} currency={currency} />
           </div>
         </div>
         <div className={`card ${styles.chartCard}`}>
-          <div className="section-title">Gasto por categoría — este mes</div>
+          <div className="section-title">Gastos por categoría — mes actual</div>
           <div className={styles.chartBody}>
             <CategoryDonutChart data={donutData} currency={currency} />
           </div>
@@ -182,7 +182,7 @@ export default function Dashboard() {
 
       <div className={`grid ${styles.lowerGrid}`}>
         <div className={`card ${styles.chartCard}`}>
-          <div className="section-title">Gasto por banco — este mes</div>
+          <div className="section-title">Gastos por cuenta — mes actual</div>
           <div className={styles.chartBody}>
             <BankBarChart data={bankBarData} currency={currency} />
           </div>
@@ -196,10 +196,10 @@ export default function Dashboard() {
               </div>
               <div>
                 <div className={styles.streakTitle}>
-                  {streak} semana{streak === 1 ? '' : 's'} de racha
+                  {streak} semana{streak === 1 ? '' : 's'} consecutiva{streak === 1 ? '' : 's'}
                 </div>
                 <div className="text-soft" style={{ fontSize: 13 }}>
-                  Semanas consecutivas dentro de tu presupuesto
+                  Cumpliendo tu presupuesto
                 </div>
               </div>
             </div>
@@ -215,14 +215,14 @@ export default function Dashboard() {
               }}
             >
               <span className="section-title" style={{ marginBottom: 0 }}>
-                Últimos movimientos
+                Movimientos recientes
               </span>
               <Link to="/transacciones" className={styles.seeAll}>
                 Ver todos <ChevronRight size={14} />
               </Link>
             </div>
             {recentMovements.length === 0 ? (
-              <EmptyState title="Sin movimientos" subtitle="Registrá tu primera transacción para verla aquí." />
+              <EmptyState title="Sin movimientos" subtitle="Registrá tu primer movimiento para verlo aquí." />
             ) : (
               recentMovements.map((t) => {
                 const bank = banks.find((b) => b.id === t.bankId);
@@ -277,14 +277,14 @@ export default function Dashboard() {
           }}
         >
           <span className="section-title" style={{ marginBottom: 0 }}>
-            Alertas destacadas
+            Alertas principales
           </span>
           <Link to="/alertas" className={styles.seeAll}>
             Ver todas <ChevronRight size={14} />
           </Link>
         </div>
         {highlightedAlerts.length === 0 ? (
-          <EmptyState title="Todo en orden" subtitle="No hay alertas activas por el momento." />
+          <EmptyState title="Sin alertas activas" subtitle="No hay asuntos que requieran tu atención." />
         ) : (
           highlightedAlerts.map((a) => (
             <div key={a.id} className={styles.alertRow}>

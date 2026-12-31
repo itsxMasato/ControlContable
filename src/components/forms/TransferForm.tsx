@@ -76,7 +76,7 @@ export default function TransferForm({
   };
 
   return (
-    <Modal title={existing ? 'Editar transferencia' : 'Transferir entre cuentas'} onClose={onClose}>
+    <Modal title={existing ? 'Editar transferencia' : 'Transferencia entre cuentas'} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className={formStyles.row}>
           <div className={formStyles.field}>
@@ -105,7 +105,7 @@ export default function TransferForm({
 
         <div className={formStyles.row}>
           <div className={formStyles.field}>
-            <label className={formStyles.label}>Sale de</label>
+            <label className={formStyles.label}>Cuenta de origen</label>
             <select className={formStyles.select} value={origenBankId} onChange={(e) => setOrigenBankId(e.target.value)}>
               {data.banks.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -115,7 +115,7 @@ export default function TransferForm({
             </select>
           </div>
           <div className={formStyles.field}>
-            <label className={formStyles.label}>Entra a</label>
+            <label className={formStyles.label}>Cuenta de destino</label>
             <select className={formStyles.select} value={destinoBankId} onChange={(e) => setDestinoBankId(e.target.value)}>
               {data.banks.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -128,7 +128,7 @@ export default function TransferForm({
 
         {preview && origen && destino && (
           <div className={formStyles.field} aria-live="polite">
-            <span className={formStyles.label}>Así van a quedar</span>
+            <span className={formStyles.label}>Saldos resultantes</span>
             <div style={{ fontSize: 13, display: 'grid', gap: 4 }}>
               <div>
                 <strong>{origen.nombre}</strong>: {saldoTexto(preview.origenAntes)} → {saldoTexto(preview.origenDespues)}
@@ -152,14 +152,14 @@ export default function TransferForm({
                 <div style={{ display: 'flex', gap: 8 }}>
                   <CircleAlert size={16} style={{ flexShrink: 0, marginTop: 2 }} />
                   <span>
-                    <strong>Esto aumenta tu deuda en {origen.nombre}.</strong> Es correcto solo si estás recibiendo dinero
-                    prestado nuevo. Para pagar, el dinero tiene que entrar a {origen.nombre}.
+                    <strong>Esto aumenta tu deuda en {origen.nombre}.</strong> Es correcto solo si recibís un préstamo
+                    nuevo. Para pagar, {origen.nombre} tiene que ser la cuenta de destino.
                     {isLiability(origen) && origen.saldoInicial < 0 &&
                       ' Si es el mismo préstamo que ya cargaste al crear la cuenta, poné su deuda en 0 antes de transferir para no contarlo dos veces.'}
                   </span>
                 </div>
                 <Button type="button" variant="secondary" size="small" icon={<ArrowLeftRight size={14} />} onClick={invertir}>
-                  Quiero pagar la deuda
+                  Registrar como pago de deuda
                 </Button>
               </div>
             )}

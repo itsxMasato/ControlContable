@@ -44,11 +44,11 @@ export default function CutForm({ onClose }: { onClose: () => void }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (fecha > todayISO()) {
-      setError('El corte no puede tener una fecha futura.');
+      setError('El cierre no puede tener una fecha futura.');
       return;
     }
     if (desde && fecha <= desde) {
-      setError(`La fecha debe ser posterior al último corte (${formatDateShort(desde)}).`);
+      setError(`La fecha debe ser posterior al último cierre (${formatDateShort(desde)}).`);
       return;
     }
     if (data.banks.length === 0) {
@@ -62,16 +62,16 @@ export default function CutForm({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal title="Hacer un corte" onClose={onClose}>
+    <Modal title="Realizar cierre de período" onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <p className={styles.intro}>
           Cierra el período {desde ? `desde el ${formatDateShort(desde)}` : 'desde el inicio'} hasta la fecha que elijas y
-          guarda una foto de tus saldos. Si el saldo real del banco no coincide, se registra un ajuste para que todo cuadre.
+          guarda un registro de tus saldos. Si el saldo real del banco no coincide, se registra un ajuste para conciliar la diferencia.
         </p>
 
         <div className={formStyles.row}>
           <div className={formStyles.field}>
-            <label className={formStyles.label}>Fecha de corte</label>
+            <label className={formStyles.label}>Fecha de cierre</label>
             <input
               className={formStyles.input}
               type="date"
@@ -103,7 +103,7 @@ export default function CutForm({ onClose }: { onClose: () => void }) {
             <span className="mono text-expense">{formatMoney(preview.totales.gastos, currency)}</span>
           </div>
           <div>
-            <span className={styles.summaryLabel}>Neto</span>
+            <span className={styles.summaryLabel}>Resultado neto</span>
             <span className={`mono ${preview.totales.neto < 0 ? 'text-expense' : 'text-income'}`}>
               {formatMoney(preview.totales.neto, currency)}
             </span>
@@ -143,7 +143,7 @@ export default function CutForm({ onClose }: { onClose: () => void }) {
                   >
                     {Math.abs(ajuste) < 0.01 ? (
                       <>
-                        <CircleCheck size={14} /> Cuadra
+                        <CircleCheck size={14} /> Conciliada
                       </>
                     ) : (
                       `${ajuste > 0 ? '+' : '−'}${formatMoney(Math.abs(ajuste), currency)}`
@@ -161,7 +161,7 @@ export default function CutForm({ onClose }: { onClose: () => void }) {
             <span>
               Se registrarán ajustes por {totalAjustes >= 0 ? '+' : '−'}
               {formatMoney(Math.abs(totalAjustes), currency)} en la categoría "Ajuste de corte". No cuentan como ingreso
-              ni gasto real en el resumen del corte. Si eliminás el corte, los ajustes se borran.
+              ni gasto real en el resumen del cierre. Si eliminás el cierre, los ajustes se borran.
             </span>
           </div>
         )}
@@ -171,7 +171,7 @@ export default function CutForm({ onClose }: { onClose: () => void }) {
           <input
             className={formStyles.input}
             type="text"
-            placeholder="Algo para recordar de este período"
+            placeholder="Observaciones del período"
             value={nota}
             onChange={(e) => setNota(e.target.value)}
           />
@@ -184,7 +184,7 @@ export default function CutForm({ onClose }: { onClose: () => void }) {
             Cancelar
           </Button>
           <Button type="submit" variant="primary">
-            Hacer corte ({preview.movimientos} movimiento{preview.movimientos === 1 ? '' : 's'})
+            Realizar cierre ({preview.movimientos} movimiento{preview.movimientos === 1 ? '' : 's'})
           </Button>
         </div>
       </form>

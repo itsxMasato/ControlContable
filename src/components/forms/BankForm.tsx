@@ -37,7 +37,7 @@ export default function BankForm({ onClose, existing }: { onClose: () => void; e
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombre.trim()) {
-      setError('Ingresá un nombre para el banco o cuenta.');
+      setError('Ingresá un nombre para la cuenta.');
       return;
     }
     const raw = parseFloat(saldoInicial) || 0;

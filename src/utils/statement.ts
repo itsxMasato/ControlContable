@@ -21,8 +21,12 @@ export interface StatementAccount {
   salidas: number;
   final: number;
   movimientos: StatementMovement[];
-  /** null si no aplica (préstamos y tarjetas sin límite cargado). Siempre a la fecha de hoy. */
-  hoy: { saldo: number; apartado: number; disponible: number } | null;
+  /** Los mismos números que muestra la app: cuentan todos los movimientos, también los de fecha futura. */
+  app: {
+    saldo: number;
+    /** null si no aplica (préstamos y tarjetas sin límite cargado). */
+    uso: { apartado: number; disponible: number } | null;
+  };
 }
 
 export interface Statement {
@@ -31,6 +35,8 @@ export interface Statement {
   cuentas: StatementAccount[];
   /** Posición al cierre: activos − deudas = neto. */
   posicion: { activos: number; deudas: number; neto: number };
+  /** Lo mismo, pero con todos los movimientos, como en el Resumen de la app. */
+  posicionApp: { activos: number; deudas: number; neto: number };
   /** inicial + ingresos − gastos − aportes + transferencias + ajustes = final. */
   cambio: {
     inicial: number;
@@ -41,7 +47,7 @@ export interface Statement {
     ajustes: number;
     final: number;
   };
-  /** Movimientos con fecha futura: no entran en el estado, pero sí en el saldo que muestra la app. */
+  /** Movimientos con fecha futura: no entran en el período, pero sí en los números de la app. */
   programados: number;
 }
 
@@ -65,7 +71,6 @@ export function buildStatement(input: {
   const hasta = input.hasta > hoy ? hoy : input.hasta;
   const banks = data.banks.filter((b) => bankIds.includes(b.id));
   const selected = data.transactions.filter((t) => bankIds.includes(t.bankId));
-  const upToToday = selected.filter((t) => t.fecha <= hoy);
   const before = selected.filter((t) => t.fecha < desde);
   const upToEnd = selected.filter((t) => t.fecha <= hasta);
   const period = upToEnd.filter((t) => t.fecha >= desde);
@@ -110,13 +115,15 @@ export function buildStatement(input: {
       salidas: sum(movimientos.map((m) => m.salida)),
       final: bankBalance(bank, upToEnd),
       movimientos,
-      hoy: tieneDisponible
-        ? {
-            saldo: bankBalance(bank, upToToday),
-            apartado: roundMoney(bankAllocatedTotal(bank.id, data.allocations)),
-            disponible: bankAvailable(bank, upToToday, data.allocations),
-          }
-        : null,
+      app: {
+        saldo: bankBalance(bank, selected),
+        uso: tieneDisponible
+          ? {
+              apartado: roundMoney(bankAllocatedTotal(bank.id, data.allocations)),
+              disponible: bankAvailable(bank, selected, data.allocations),
+            }
+          : null,
+      },
     };
   });
 
@@ -132,6 +139,7 @@ export function buildStatement(input: {
     hasta,
     cuentas,
     posicion: netWorthBreakdown(banks, upToEnd),
+    posicionApp: netWorthBreakdown(banks, selected),
     cambio: {
       inicial: sum(cuentas.map((c) => c.inicial)),
       ingresos: sum(real.filter((t) => t.tipo === 'ingreso').map((t) => t.monto)),
@@ -141,6 +149,6 @@ export function buildStatement(input: {
       ajustes: sum(adjustments.map(signedAmount)),
       final: sum(cuentas.map((c) => c.final)),
     },
-    programados: selected.length - upToToday.length,
+    programados: selected.filter((t) => t.fecha > hoy).length,
   };
 }

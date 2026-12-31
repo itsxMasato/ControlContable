@@ -16,7 +16,7 @@ export default function BankBarChart({
   const { accent, dark } = useTheme();
 
   if (data.every((d) => d.total === 0)) {
-    return <EmptyState title="Sin gastos por banco" subtitle="Registrá movimientos para comparar el gasto entre tus cuentas." />;
+    return <EmptyState title="Sin gastos por cuenta" subtitle="Registrá movimientos para comparar el gasto entre tus cuentas." />;
   }
 
   const chartData = data.map((d) => ({

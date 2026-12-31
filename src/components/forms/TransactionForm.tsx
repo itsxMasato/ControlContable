@@ -93,7 +93,7 @@ export default function TransactionForm({
       return;
     }
     if (!bankId) {
-      setError('Seleccioná un banco o cuenta.');
+      setError('Seleccioná una cuenta.');
       return;
     }
     const categoryId = subCategoryId || topCategoryId;
@@ -145,7 +145,7 @@ export default function TransactionForm({
   };
 
   return (
-    <Modal title={existing ? 'Editar transacción' : 'Nueva transacción'} onClose={onClose}>
+    <Modal title={existing ? 'Editar movimiento' : 'Nuevo movimiento'} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <div className={formStyles.toggleRow} style={{ marginBottom: 16 }}>
           <button
@@ -194,7 +194,7 @@ export default function TransactionForm({
         </div>
 
         <div className={formStyles.field}>
-          <label className={formStyles.label}>Banco / cuenta</label>
+          <label className={formStyles.label}>Cuenta</label>
           <select className={formStyles.select} value={bankId} onChange={(e) => setBankId(e.target.value)}>
             {data.banks.map((b) => (
               <option key={b.id} value={b.id}>
@@ -298,7 +298,7 @@ export default function TransactionForm({
               <div className="badge" style={{ ...noticeStyle, background: 'var(--gold-soft)', color: 'var(--gold)' }}>
                 <PiggyBank size={15} style={{ flexShrink: 0 }} />
                 <span>
-                  Se descontará {formatMoney(insight.usado, currency)} del apartado "{insight.apartado.nombre}"
+                  Se descontará {formatMoney(insight.usado, currency)} de la reserva "{insight.apartado.nombre}"
                   {insight.usado < cuotaInicial && ` y ${formatMoney(cuotaInicial - insight.usado, currency)} del disponible`}.
                 </span>
               </div>
@@ -319,15 +319,15 @@ export default function TransactionForm({
               <div className="badge" style={{ ...noticeStyle, background: 'var(--slate-soft)', color: 'var(--slate)' }}>
                 <Scissors size={15} style={{ flexShrink: 0 }} />
                 <span>
-                  Este movimiento cae en un período ya cortado (hasta el {formatDateShort(ultimoCorte.fecha)}). Los saldos de
-                  ese corte no cambian; la diferencia se refleja en el saldo de arranque del período actual.
+                  Este movimiento cae en un período ya cerrado (hasta el {formatDateShort(ultimoCorte.fecha)}). Los saldos de
+                  ese cierre no cambian; la diferencia se refleja en el saldo inicial del período actual.
                 </span>
               </div>
             )}
             {esFuturo && (
               <div className="badge" style={{ ...noticeStyle, background: 'var(--slate-soft)', color: 'var(--slate)' }}>
                 <CalendarClock size={15} style={{ flexShrink: 0 }} />
-                <span>Fecha futura: queda como movimiento programado y no descuenta apartados hoy.</span>
+                <span>Fecha futura: queda como movimiento programado y no descuenta reservas hoy.</span>
               </div>
             )}
             {!existing && insight.duplicado && (
@@ -349,7 +349,7 @@ export default function TransactionForm({
             <Button
               type="button"
               variant="danger"
-              confirmText={existing.apartado ? `Eliminar y devolver ${formatMoney(existing.apartado.monto, currency)} al apartado` : undefined}
+              confirmText={existing.apartado ? `Eliminar y devolver ${formatMoney(existing.apartado.monto, currency)} a la reserva` : undefined}
               onClick={() => {
                 deleteTransaction(existing.id);
                 onClose();

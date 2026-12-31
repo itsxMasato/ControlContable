@@ -40,10 +40,10 @@ export default function Cuts() {
         <thead>
           <tr>
             <th>Cuenta</th>
-            <th>Inicio</th>
+            <th>Inicial</th>
             <th>Entradas</th>
             <th>Salidas</th>
-            <th>Cierre</th>
+            <th>Final</th>
           </tr>
         </thead>
         <tbody>
@@ -81,11 +81,11 @@ export default function Cuts() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Cortes</h1>
-          <p className="page-subtitle">Cerrá períodos cuando quieras y conciliá tus saldos con el banco</p>
+          <h1 className="page-title">Cierres de período</h1>
+          <p className="page-subtitle">Cerrá períodos y conciliá tus saldos con el banco</p>
         </div>
         <Button variant="primary" icon={<Scissors size={16} />} onClick={() => setShowForm(true)} data-tour="cut-add">
-          Hacer corte
+          Realizar cierre
         </Button>
       </div>
 
@@ -97,7 +97,7 @@ export default function Cuts() {
           <div>
             <div className={styles.currentTitle}>Período actual</div>
             <div className="text-faint" style={{ fontSize: 12.5 }}>
-              {previous ? `Desde el corte del ${formatDateShort(previous.fecha)} hasta hoy` : 'Desde que empezaste a usar la app'} ·{' '}
+              {previous ? `Desde el cierre del ${formatDateShort(previous.fecha)} hasta hoy` : 'Desde el inicio del registro'} ·{' '}
               {current.movimientos} movimiento{current.movimientos === 1 ? '' : 's'}
             </div>
           </div>
@@ -112,7 +112,7 @@ export default function Cuts() {
             <span className="mono text-expense">{formatMoney(current.totales.gastos, currency)}</span>
           </div>
           <div>
-            <span className={styles.statLabel}>Ahorro neto</span>
+            <span className={styles.statLabel}>Resultado neto</span>
             <span className={`mono ${current.totales.neto < 0 ? 'text-expense' : 'text-income'}`}>
               {formatMoney(current.totales.neto, currency)}
             </span>
@@ -128,17 +128,17 @@ export default function Cuts() {
       </section>
 
       <div className="section-title" style={{ marginTop: 'var(--space-5)' }}>
-        Historial de cortes
+        Historial de cierres
       </div>
 
       {cuts.length === 0 ? (
         <div className="card">
           <EmptyState
-            title="Todavía no hiciste cortes"
-            subtitle="Un corte cierra un período (una quincena, un mes o cuando quieras) y guarda tus saldos para comparar después."
+            title="Sin cierres registrados"
+            subtitle="Un cierre delimita un período (una quincena, un mes o el que definas) y guarda tus saldos para compararlos después."
             action={
               <Button variant="primary" icon={<Scissors size={16} />} onClick={() => setShowForm(true)}>
-                Hacer mi primer corte
+                Realizar el primer cierre
               </Button>
             }
           />
@@ -154,7 +154,7 @@ export default function Cuts() {
                     <Scissors size={17} />
                   </span>
                   <span className={styles.cutMeta}>
-                    <span className={styles.cutTitle}>{cut.nombre || `Corte del ${formatDateShort(cut.fecha)}`}</span>
+                    <span className={styles.cutTitle}>{cut.nombre || `Cierre del ${formatDateShort(cut.fecha)}`}</span>
                     <span className="text-faint" style={{ fontSize: 12 }}>
                       {periodLabel(cut.desde, cut.fecha)}
                     </span>
@@ -177,14 +177,14 @@ export default function Cuts() {
                         <span className="mono text-expense">{formatMoney(cut.totales.gastos, currency)}</span>
                       </div>
                       <div>
-                        <span className={styles.statLabel}>Neto</span>
+                        <span className={styles.statLabel}>Resultado neto</span>
                         <span className="mono">{formatMoney(cut.totales.neto, currency)}</span>
                       </div>
                       <div>
                         <span className={styles.statLabel}>Ajustes</span>
                         <span className="mono">
                           {Math.abs(cut.totales.ajustes) < 0.01
-                            ? 'Cuadró'
+                            ? 'Sin diferencias'
                             : `${cut.totales.ajustes > 0 ? '+' : '−'}${formatMoney(Math.abs(cut.totales.ajustes), currency)}`}
                         </span>
                       </div>
@@ -199,16 +199,16 @@ export default function Cuts() {
                           icon={<Scale size={14} />}
                           confirmText={
                             cut.ajusteTxIds.length > 0
-                              ? `Eliminar corte y sus ${cut.ajusteTxIds.length} ajuste(s)`
+                              ? `Eliminar cierre y sus ${cut.ajusteTxIds.length} ajuste(s)`
                               : 'Tocá de nuevo para eliminar'
                           }
                           onClick={() => deleteCut(cut.id)}
                         >
-                          Eliminar corte
+                          Eliminar cierre
                         </Button>
                       ) : (
                         <span className="text-faint" style={{ fontSize: 12 }}>
-                          Solo se puede eliminar el último corte, para no romper la secuencia de períodos.
+                          Solo se puede eliminar el último cierre, para no alterar la secuencia de períodos.
                         </span>
                       )}
                     </div>

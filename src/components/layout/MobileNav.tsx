@@ -30,16 +30,16 @@ const LEFT = [
     end: false,
   },
 ];
-const RIGHT = [{ to: '/ahorros', label: 'Ahorros', icon: PiggyBank, end: false }];
+const RIGHT = [{ to: '/ahorros', label: 'Metas', icon: PiggyBank, end: false }];
 
 const MORE = [
-  { to: '/bancos', label: 'Bancos', icon: Landmark },
+  { to: '/bancos', label: 'Cuentas', icon: Landmark },
   { to: '/categorias', label: 'Categorías', icon: Tags },
   { to: '/reportes', label: 'Reportes', icon: BarChart3 },
-  { to: '/cortes', label: 'Cortes', icon: Scissors },
+  { to: '/cortes', label: 'Cierres', icon: Scissors },
   { to: '/alertas', label: 'Alertas', icon: Bell },
   { to: '/asistente', label: 'Asistente IA', icon: Sparkles },
-  { to: '/configuracion', label: 'Ajustes', icon: Settings },
+  { to: '/configuracion', label: 'Configuración', icon: Settings },
 ];
 
 function MoreSheet({ onClose }: { onClose: () => void }) {
@@ -139,7 +139,7 @@ export default function MobileNav() {
               navigator.vibrate?.(8);
               setShowForm(true);
             }}
-            aria-label="Nueva transacción"
+            aria-label="Nuevo movimiento"
           >
             <Plus size={26} strokeWidth={2.4} />
           </button>

@@ -101,12 +101,12 @@ export default function Reports() {
       </div>
 
       <div className="card" style={{ marginBottom: 'var(--space-4)' }}>
-        <div className="section-title">Gasto por categoría en el tiempo</div>
+        <div className="section-title">Evolución de gastos por categoría</div>
         <StackedCategoryBarChart data={chartData} series={series} currency={settings.moneda} />
       </div>
 
       <div className="card">
-        <div className="section-title">Tabla resumen</div>
+        <div className="section-title">Resumen mensual</div>
         <div style={{ overflowX: 'auto' }}>
           <table className={styles.table}>
             <thead>
@@ -114,7 +114,7 @@ export default function Reports() {
                 <th>Mes</th>
                 <th>Ingresos</th>
                 <th>Gastos</th>
-                <th>Neto</th>
+                <th>Resultado neto</th>
               </tr>
             </thead>
             <tbody>

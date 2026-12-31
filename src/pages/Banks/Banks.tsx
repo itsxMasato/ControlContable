@@ -52,7 +52,7 @@ export default function Banks() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Bancos / Cuentas</h1>
+          <h1 className="page-title">Cuentas</h1>
           <p className="page-subtitle">{banks.length} cuenta{banks.length === 1 ? '' : 's'} registrada{banks.length === 1 ? '' : 's'}</p>
         </div>
         {banks.length > 0 && (
@@ -104,13 +104,13 @@ export default function Banks() {
 
               <div className={`${styles.statsRow} ${styles.statsRowSecondary}`}>
                 <div>
-                  <div className={styles.statLabelSmall}>Gasto del mes</div>
+                  <div className={styles.statLabelSmall}>Gastos del mes</div>
                   <div className={styles.statValueSmall} style={{ color: 'var(--brick)' }}>
                     {formatMoney(gastoMes, settings.moneda)}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div className={styles.statLabelSmall}>Apartado</div>
+                  <div className={styles.statLabelSmall}>Reservado</div>
                   <div className={styles.statValueSmall} style={{ color: 'var(--gold)' }}>
                     {formatMoney(apartado, settings.moneda)}
                   </div>
@@ -146,13 +146,13 @@ export default function Banks() {
               <div className={styles.allocationsSection} data-tour={bankIndex === 0 ? 'allocations' : undefined}>
                 <button className={styles.allocationsToggle} onClick={() => toggleExpanded(bank.id)}>
                   {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  Apartados {bankAllocations.length > 0 && `(${bankAllocations.length})`}
+                  Reservas {bankAllocations.length > 0 && `(${bankAllocations.length})`}
                 </button>
                 {isOpen && (
                   <div className={styles.allocationsList}>
                     {bankAllocations.length === 0 ? (
                       <p className="text-faint" style={{ fontSize: 12.5, padding: '4px 0' }}>
-                        Sin apartados todavía.
+                        Sin reservas registradas.
                       </p>
                     ) : (
                       bankAllocations.map((a) => (
@@ -193,7 +193,7 @@ export default function Banks() {
                     )}
                     <button className={styles.addAllocationBtn} onClick={() => setAllocationTarget({ bank })}>
                       <Plus size={13} />
-                      Apartar monto
+                      Nueva reserva
                     </button>
                   </div>
                 )}
@@ -204,7 +204,7 @@ export default function Banks() {
 
         <button className={styles.addCard} onClick={() => setEditing('new')} data-tour="banks-add">
           <Plus size={18} />
-          Agregar banco / cuenta
+          Agregar cuenta
         </button>
       </div>
 

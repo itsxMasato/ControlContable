@@ -97,7 +97,7 @@ export default function Transactions() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Transacciones</h1>
+          <h1 className="page-title">Movimientos</h1>
           <p className="page-subtitle">{filtered.length} movimiento{filtered.length === 1 ? '' : 's'}</p>
         </div>
         <div className={styles.headerActions}>
@@ -107,7 +107,7 @@ export default function Transactions() {
             </Button>
           )}
           <Button variant="primary" icon={<Plus size={16} />} onClick={() => setEditing('new')}>
-            Nueva transacción
+            Nuevo movimiento
           </Button>
         </div>
       </div>
@@ -118,7 +118,7 @@ export default function Transactions() {
           <input
             className={styles.filterInput}
             type="text"
-            placeholder="Buscar por nota, banco, categoría..."
+            placeholder="Buscar por nota, cuenta, categoría..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -137,7 +137,7 @@ export default function Transactions() {
 
       <div className={`${styles.filters} ${showFilters ? styles.filtersOpen : ''}`}>
         <select className={styles.filterSelect} value={bankId} onChange={(e) => setBankId(e.target.value)}>
-          <option value="">Todos los bancos</option>
+          <option value="">Todas las cuentas</option>
           {banks.map((b) => (
             <option key={b.id} value={b.id}>
               {b.nombre}
@@ -160,10 +160,10 @@ export default function Transactions() {
       {filtered.length === 0 ? (
         <div className="card">
           <EmptyState
-            title={hasAnyData ? 'Sin resultados' : 'Aún no hay movimientos'}
+            title={hasAnyData ? 'Sin resultados' : 'Sin movimientos registrados'}
             subtitle={
               hasAnyData
-                ? 'Ajustá los filtros o el rango de fechas para ver más transacciones.'
+                ? 'Ajustá los filtros o el rango de fechas para ver más movimientos.'
                 : 'Registrá tu primer movimiento para empezar a llevar el control de tus gastos e ingresos.'
             }
             action={
@@ -206,7 +206,7 @@ export default function Transactions() {
                             {t.nota ? `${categoryLabel(t.categoryId)} · ` : ''}
                             {bank?.nombre ?? '—'}
                             {t.cuotaGrupoId ? ` · Cuota ${t.cuotaNumero}/${t.cuotaTotalCuotas}` : ''}
-                            {t.apartado ? ` · De apartado "${t.apartado.nombre}"` : ''}
+                            {t.apartado ? ` · De reserva "${t.apartado.nombre}"` : ''}
                           </span>
                         </span>
                         <span className={`mono ${styles.txAmount} ${t.tipo === 'gasto' ? 'text-expense' : 'text-income'}`}>
@@ -227,7 +227,7 @@ export default function Transactions() {
               <thead>
                 <tr>
                   <th>Fecha</th>
-                  <th>Banco</th>
+                  <th>Cuenta</th>
                   <th>Categoría › Subcategoría</th>
                   <th>Nota</th>
                   <th style={{ textAlign: 'right' }}>Monto</th>
@@ -261,7 +261,7 @@ export default function Transactions() {
                             <Badge tone="gold">{t.tipo === 'gasto' ? `→ ${partnerBank.nombre}` : `← ${partnerBank.nombre}`}</Badge>
                           )}
                           {t.cuotaGrupoId && <Badge tone="slate">Cuota {t.cuotaNumero}/{t.cuotaTotalCuotas}</Badge>}
-                          {t.apartado && <Badge tone="gold">Apartado: {t.apartado.nombre}</Badge>}
+                          {t.apartado && <Badge tone="gold">Reserva: {t.apartado.nombre}</Badge>}
                           {t.nota || (!t.transferId && !t.cuotaGrupoId && '—')}
                         </span>
                       </td>

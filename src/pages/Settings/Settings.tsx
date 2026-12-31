@@ -65,7 +65,7 @@ export default function Settings() {
       </div>
 
       <div className={`card ${styles.section}`}>
-        <div className="section-title">Cuenta</div>
+        <div className="section-title">Cuenta de usuario</div>
         <div className={styles.row}>
           <div>
             <div className={styles.rowLabel}>{user?.email}</div>
@@ -81,11 +81,11 @@ export default function Settings() {
         <div className="section-title">Ayuda</div>
         <div className={styles.row}>
           <div>
-            <div className={styles.rowLabel}>Tutorial guiado</div>
+            <div className={styles.rowLabel}>Recorrido guiado</div>
             <div className={styles.rowSub}>Un recorrido por cada sección para entender cómo funciona la app.</div>
           </div>
           <Button variant="primary" icon={<CirclePlay size={16} />} onClick={startTour}>
-            Ver tutorial
+            Iniciar recorrido
           </Button>
         </div>
         {data.settings.primerosPasosOcultos && (
@@ -110,7 +110,7 @@ export default function Settings() {
         <div className={styles.row}>
           <div>
             <div className={styles.rowLabel}>Modo oscuro</div>
-            <div className={styles.rowSub}>Alterná entre el papel claro y el modo oscuro del libro.</div>
+            <div className={styles.rowSub}>Alterná entre el tema claro y el oscuro.</div>
           </div>
           <button className={`${styles.switch} ${dark ? styles.switchOn : ''}`} onClick={toggleDark} aria-label="Alternar modo oscuro">
             <span className={`${styles.switchKnob} ${dark ? styles.switchKnobOn : ''}`} />
@@ -118,7 +118,7 @@ export default function Settings() {
         </div>
         <div className={styles.paletteBlock}>
           <div>
-            <div className={styles.rowLabel}>Color de la app</div>
+            <div className={styles.rowLabel}>Color de la interfaz</div>
             <div className={styles.rowSub}>Cambia el fondo, las tarjetas, los botones y los gráficos de toda la app.</div>
           </div>
           <div className={styles.paletteGrid}>
@@ -218,16 +218,16 @@ export default function Settings() {
         </p>
         <div className={styles.row} style={{ gap: 16 }}>
           <div>
-            <div className={styles.rowLabel}>Apartado automático</div>
+            <div className={styles.rowLabel}>Reserva automática</div>
             <div className={styles.rowSub}>
-              Al registrar un ingreso, aparta y reparte el dinero entre los pagos recurrentes pendientes de esa cuenta.
+              Al registrar un ingreso, reserva y distribuye el dinero entre los pagos recurrentes pendientes de esa cuenta.
             </div>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={apartadoAutomatico}
-            aria-label="Apartado automático"
+            aria-label="Reserva automática"
             className={`${styles.switch} ${apartadoAutomatico ? styles.switchOn : ''}`}
             onClick={() => updateSettings({ apartadoAutomatico: !apartadoAutomatico })}
           >
@@ -237,7 +237,7 @@ export default function Settings() {
         {!apartadoAutomatico && autoAllocations.length > 0 && (
           <div className={styles.row} style={{ gap: 16 }}>
             <div>
-              <div className={styles.rowLabel}>Apartados automáticos anteriores</div>
+              <div className={styles.rowLabel}>Reservas automáticas anteriores</div>
               <div className={styles.rowSub}>
                 Todavía hay {formatMoney(autoAllocatedTotal, data.settings.moneda)} reservados. Al liberarlos vuelven a tu
                 disponible; el saldo no cambia.
@@ -271,11 +271,11 @@ export default function Settings() {
       </div>
 
       <div className={`card ${styles.section}`}>
-        <div className="section-title">Respaldo de datos</div>
+        <div className="section-title">Exportación y respaldo</div>
         <div className={styles.row}>
           <div>
             <div className={styles.rowLabel}>Exportar a Excel</div>
-            <div className={styles.rowSub}>Descargá un .xlsx con transacciones, bancos, categorías, metas y más, en hojas separadas.</div>
+            <div className={styles.rowSub}>Descargá un .xlsx con movimientos, cuentas, categorías, metas y más, en hojas separadas.</div>
           </div>
           <Button variant="secondary" icon={<FileSpreadsheet size={16} />} onClick={handleExportExcel}>
             Exportar Excel
@@ -303,18 +303,18 @@ export default function Settings() {
       </div>
 
       <div className="card">
-        <div className="section-title">Zona de datos</div>
+        <div className="section-title">Administración de datos</div>
         <div className={styles.row}>
           <div>
-            <div className={styles.rowLabel}>Borrar todos los datos</div>
-            <div className={styles.rowSub}>Elimina bancos, transacciones, categorías, metas y apartados. No se puede deshacer.</div>
+            <div className={styles.rowLabel}>Eliminar todos los datos</div>
+            <div className={styles.rowSub}>Elimina cuentas, movimientos, categorías, metas y reservas. No se puede deshacer.</div>
           </div>
           <Button
             variant="danger"
-            confirmText="Sí, borrar TODO (no se puede deshacer)"
+            confirmText="Confirmar eliminación total"
             onClick={() => clearAll()}
           >
-            Borrar todo
+            Eliminar todo
           </Button>
         </div>
       </div>

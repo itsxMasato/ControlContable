@@ -33,7 +33,7 @@ export default function Savings() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Ahorros y metas</h1>
+          <h1 className="page-title">Metas de ahorro</h1>
           <p className="page-subtitle">{savingsGoals.length} meta{savingsGoals.length === 1 ? '' : 's'} activa{savingsGoals.length === 1 ? '' : 's'}</p>
         </div>
         <Button variant="primary" icon={<Plus size={16} />} onClick={() => setEditingGoal('new')} data-tour="goals-add">
@@ -87,7 +87,7 @@ export default function Savings() {
       <div className="card">
         <div className="section-title">Aportes recientes</div>
         {allContributions.length === 0 ? (
-          <EmptyState title="Sin aportes todavía" subtitle="Los aportes que registres a tus metas aparecerán aquí en orden cronológico." />
+          <EmptyState title="Sin aportes registrados" subtitle="Los aportes que registres a tus metas aparecerán aquí en orden cronológico." />
         ) : (
           <div className={styles.timeline}>
             {allContributions.map((c) => (
