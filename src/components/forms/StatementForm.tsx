@@ -75,7 +75,8 @@ export default function StatementForm({ onClose }: { onClose: () => void }) {
       onClose();
     } catch (err) {
       console.error(err);
-      setError('No se pudo generar el PDF. Probá de nuevo.');
+      const detalleError = err instanceof Error ? err.message : String(err);
+      setError(`No se pudo generar el PDF. Probá de nuevo. (${detalleError})`);
       setBusy(false);
     }
   };
