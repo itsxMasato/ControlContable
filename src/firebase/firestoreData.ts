@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   temaOscuro: false,
   colorAcento: 'dorado',
   ia: { proveedor: null, apiKey: '' },
+  apartadoAutomatico: false,
 };
 
 /**

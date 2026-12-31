@@ -50,6 +50,7 @@ const ACTION_MESSAGES: Partial<Record<keyof AppDataContextValue, string>> = {
   updateAllocation: 'Apartado actualizado',
   deleteAllocation: 'Apartado eliminado',
   payAllocation: 'Apartado pagado',
+  releaseAutoAllocations: 'Apartados automáticos liberados',
   addTransfer: 'Transferencia registrada',
   updateTransfer: 'Transferencia actualizada',
   importData: 'Datos importados',
@@ -99,6 +100,8 @@ interface AppDataContextValue {
   updateAllocation: (a: Allocation) => void;
   deleteAllocation: (id: string) => void;
   payAllocation: (a: Allocation) => void;
+  /** Elimina todos los apartados creados por el sistema; el dinero vuelve al disponible. */
+  releaseAutoAllocations: () => void;
   addTransfer: (input: { fecha: string; origenBankId: string; destinoBankId: string; monto: number; nota: string }) => void;
   updateTransfer: (
     transferId: string,
@@ -328,6 +331,7 @@ function AppDataProviderInner({ uid, children }: { uid: string; children: ReactN
         const t: Transaction = { ...input, monto: roundMoney(input.monto) };
         if (t.tipo === 'ingreso') {
           void setDoc(userDoc(uid, 'transactions', t.id), t);
+          if (!data.settings.apartadoAutomatico) return;
           const cicloClave = monthKey(t.fecha);
           const pending = computePendingForCycle(t.bankId, cicloClave, data.recurringPayments, data.allocations);
           const splits = splitIncomeAcrossPending(t.monto, pending);
@@ -349,10 +353,13 @@ function AppDataProviderInner({ uid, children }: { uid: string; children: ReactN
           return;
         }
         const rp = !t.transferId ? findMatchingRecurring(t, data.recurringPayments) : undefined;
-        if (rp) {
+        const match = rp
+          ? data.allocations.find((a) => a.recurringPaymentId === rp.id && a.cicloClave === monthKey(t.fecha))
+          : undefined;
+        // Con el apartado automático apagado, el gasto se trata como cualquier otro (consume apartados
+        // manuales), salvo que todavía quede un apartado automático viejo para ese pago.
+        if (rp && (match || data.settings.apartadoAutomatico)) {
           void setDoc(userDoc(uid, 'transactions', t.id), t);
-          const cicloClave = monthKey(t.fecha);
-          const match = data.allocations.find((a) => a.recurringPaymentId === rp.id && a.cicloClave === cicloClave);
           if (match) void deleteDoc(userDoc(uid, 'allocations', match.id));
           return;
         }
@@ -454,6 +461,11 @@ function AppDataProviderInner({ uid, children }: { uid: string; children: ReactN
       addAllocation: (a) => void setDoc(userDoc(uid, 'allocations', a.id), { ...a, monto: roundMoney(a.monto) }),
       updateAllocation: (a) => void setDoc(userDoc(uid, 'allocations', a.id), { ...a, monto: roundMoney(a.monto) }),
       deleteAllocation: (id) => void deleteDoc(userDoc(uid, 'allocations', id)),
+      releaseAutoAllocations: () => {
+        for (const a of data.allocations) {
+          if (a.recurringPaymentId) void deleteDoc(userDoc(uid, 'allocations', a.id));
+        }
+      },
       payAllocation: (a) => {
         if (a.monto <= 0) return;
         const linked = a.categoryId ? data.categories.find((c) => c.id === a.categoryId) : undefined;

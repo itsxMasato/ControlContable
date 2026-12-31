@@ -15,11 +15,15 @@ import { AI_MODELS } from '../../utils/aiProviders';
 import type { AIProvider, AppData, Currency, RecurringPayment } from '../../types';
 
 export default function Settings() {
-  const { data, updateSettings, clearAll, importData } = useAppData();
+  const { data, updateSettings, clearAll, importData, releaseAutoAllocations } = useAppData();
   const { dark, toggleDark, accent, setAccent } = useTheme();
   const { user, signOutUser } = useAuth();
   const [editingRecurring, setEditingRecurring] = useState<RecurringPayment | 'new' | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const apartadoAutomatico = data.settings.apartadoAutomatico;
+  const autoAllocations = data.allocations.filter((a) => a.recurringPaymentId);
+  const autoAllocatedTotal = autoAllocations.reduce((sum, a) => sum + a.monto, 0);
 
   const handleExportExcel = () => exportToExcel(data);
 
@@ -209,9 +213,40 @@ export default function Settings() {
         </div>
         <p className={styles.rowSub} style={{ marginBottom: 12 }}>
           Alimentan la alerta de "pago próximo" cuando faltan 7 días o menos para su vencimiento. El sistema también
-          detecta automáticamente gastos que se repiten cada mes (los marcados como "Detectado") y, cada vez que
-          registrás un ingreso, aparta y reparte el dinero entre los pagos pendientes sin que tengas que hacerlo vos.
+          detecta automáticamente gastos que se repiten cada mes (los marcados como "Detectado").
         </p>
+        <div className={styles.row} style={{ gap: 16 }}>
+          <div>
+            <div className={styles.rowLabel}>Apartado automático</div>
+            <div className={styles.rowSub}>
+              Al registrar un ingreso, aparta y reparte el dinero entre los pagos recurrentes pendientes de esa cuenta.
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={apartadoAutomatico}
+            aria-label="Apartado automático"
+            className={`${styles.switch} ${apartadoAutomatico ? styles.switchOn : ''}`}
+            onClick={() => updateSettings({ apartadoAutomatico: !apartadoAutomatico })}
+          >
+            <span className={`${styles.switchKnob} ${apartadoAutomatico ? styles.switchKnobOn : ''}`} />
+          </button>
+        </div>
+        {!apartadoAutomatico && autoAllocations.length > 0 && (
+          <div className={styles.row} style={{ gap: 16 }}>
+            <div>
+              <div className={styles.rowLabel}>Apartados automáticos anteriores</div>
+              <div className={styles.rowSub}>
+                Todavía hay {formatMoney(autoAllocatedTotal, data.settings.moneda)} reservados. Al liberarlos vuelven a tu
+                disponible; el saldo no cambia.
+              </div>
+            </div>
+            <Button variant="secondary" confirmText="Confirmar liberación" onClick={releaseAutoAllocations}>
+              Liberar
+            </Button>
+          </div>
+        )}
         {data.recurringPayments.length === 0 ? (
           <p className="text-faint" style={{ fontSize: 13 }}>
             No tenés pagos recurrentes configurados.

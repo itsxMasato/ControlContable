@@ -205,6 +205,8 @@ export interface AppSettings {
   tutorialVisto?: boolean;
   /** true si el usuario ocultó la tarjeta de "Primeros pasos" del Resumen. */
   primerosPasosOcultos?: boolean;
+  /** true si cada ingreso debe repartirse solo en apartados para los pagos recurrentes. Apagado por defecto. */
+  apartadoAutomatico: boolean;
 }
 
 export interface AppData {
